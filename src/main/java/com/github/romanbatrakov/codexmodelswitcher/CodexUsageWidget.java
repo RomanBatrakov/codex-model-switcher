@@ -11,6 +11,7 @@ import com.intellij.ui.awt.RelativePoint;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.components.JBTabbedPane;
 import com.intellij.util.Consumer;
+import com.intellij.util.concurrency.AppExecutorUtil;
 import com.intellij.util.ui.JBFont;
 import com.intellij.util.ui.JBUI;
 import org.jetbrains.annotations.NotNull;
@@ -42,6 +43,7 @@ import java.util.function.Predicate;
  */
 final class CodexUsageWidget implements StatusBarWidget, StatusBarWidget.TextPresentation {
     static final String ID = "CodexModelSwitcher.Usage";
+    private static final String NO_DATA = "⛽ Codex: no data";
 
     private static final long[] PERIOD_MILLIS =
             {CodexUsageStats.DAY_MILLIS, 7 * CodexUsageStats.DAY_MILLIS, 30 * CodexUsageStats.DAY_MILLIS};
@@ -60,15 +62,21 @@ final class CodexUsageWidget implements StatusBarWidget, StatusBarWidget.TextPre
     private final Project project;
     private final Runnable refreshListener;
     private volatile StatusBar statusBar;
+    // Computed on the tracker's background thread after every refresh, so the
+    // status bar's getText() on the UI thread only reads a ready string.
+    private volatile String text = NO_DATA;
 
     CodexUsageWidget(Project project) {
         this.project = project;
-        this.refreshListener = () -> ApplicationManager.getApplication().invokeLater(() -> {
-            StatusBar bar = statusBar;
-            if (bar != null) {
-                bar.updateWidget(ID);
-            }
-        }, project.getDisposed());
+        this.refreshListener = () -> {
+            text = computeText();
+            ApplicationManager.getApplication().invokeLater(() -> {
+                StatusBar bar = statusBar;
+                if (bar != null) {
+                    bar.updateWidget(ID);
+                }
+            }, project.getDisposed());
+        };
     }
 
     @Override
@@ -85,6 +93,8 @@ final class CodexUsageWidget implements StatusBarWidget, StatusBarWidget.TextPre
     public void install(@NotNull StatusBar statusBar) {
         this.statusBar = statusBar;
         CodexUsageTracker.getInstance().addListener(refreshListener);
+        // Show what the tracker already has without waiting up to 30 s for its next refresh.
+        AppExecutorUtil.getAppExecutorService().execute(refreshListener);
     }
 
     @Override
@@ -95,15 +105,21 @@ final class CodexUsageWidget implements StatusBarWidget, StatusBarWidget.TextPre
 
     @Override
     public @NotNull String getText() {
+        return text;
+    }
+
+    private static String computeText() {
         CodexUsageTracker.Snapshot snapshot = CodexUsageTracker.getInstance().snapshot();
         if (!snapshot.hasSessions()) {
-            return "⛽ Codex: no data";
+            return NO_DATA;
         }
         List<CodexUsageStats.Sample> samples = snapshot.samples();
         long now = System.currentTimeMillis();
         CodexUsageStats.Usage current = CodexUsageStats.current(samples, now, _ -> true);
-        CodexUsageStats.Usage day = CodexUsageStats.average(samples, now, CodexUsageStats.DAY_MILLIS, _ -> true);
-        CodexUsageStats.Usage week = CodexUsageStats.average(samples, now, 7 * CodexUsageStats.DAY_MILLIS, _ -> true);
+        CodexUsageStats.Usage[] averages = CodexUsageStats.averages(samples, now,
+                new long[]{CodexUsageStats.DAY_MILLIS, 7 * CodexUsageStats.DAY_MILLIS}, _ -> true);
+        CodexUsageStats.Usage day = averages[0];
+        CodexUsageStats.Usage week = averages[1];
         return "⛽ " + CodexUsageStats.formatTokens(current.nonCachedTokensPerMinute()) + " tok/min"
                 + " · 🤖 " + current.agents()
                 + " · 24h " + CodexUsageStats.formatTokens(day.nonCachedTokensPerMinute())
