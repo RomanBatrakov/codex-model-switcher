@@ -53,6 +53,8 @@
         model list</li>
       <li>New default presets: gpt-6.1-terra (medium and xhigh), gpt-6.2-sol (xhigh) and gpt-6-luna (max).
         Presets you have changed keep your values</li>
+      <li>Less work on the IDE's UI thread: opening a chat, the status bar usage text and the Tools menu preset
+        actions. A hung lsof no longer blocks the plugin</li>
     </ul>
 
     <p><b>2.1.0</b></p>
