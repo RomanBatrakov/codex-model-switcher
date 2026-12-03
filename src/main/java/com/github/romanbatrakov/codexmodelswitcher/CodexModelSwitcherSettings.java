@@ -138,44 +138,45 @@ public final class CodexModelSwitcherSettings implements PersistentStateComponen
     }
 
     private void normalizeData() {
+        Data defaults = new Data();
         if (!CodexServerEndpoint.isValid(data.serverUrl)) {
             data.serverUrl = Data.DEFAULT_SERVER_URL;
         }
         if (!ModelPreset.isValidModel(data.terraMediumModel)) {
-            data.terraMediumModel = "gpt-5.6-terra";
+            data.terraMediumModel = defaults.terraMediumModel;
         }
         if (!ModelPreset.isValidEffort(data.terraMediumModel, data.terraMediumEffort)) {
-            data.terraMediumEffort = "medium";
+            data.terraMediumEffort = defaults.terraMediumEffort;
         }
         if (data.terraMediumShortcut == null || data.terraMediumShortcut.isBlank()) {
-            data.terraMediumShortcut = "1";
+            data.terraMediumShortcut = defaults.terraMediumShortcut;
         }
         if (!ModelPreset.isValidModel(data.terraXHighModel)) {
-            data.terraXHighModel = "gpt-5.6-terra";
+            data.terraXHighModel = defaults.terraXHighModel;
         }
         if (!ModelPreset.isValidEffort(data.terraXHighModel, data.terraXHighEffort)) {
-            data.terraXHighEffort = "xhigh";
+            data.terraXHighEffort = defaults.terraXHighEffort;
         }
         if (data.terraXHighShortcut == null || data.terraXHighShortcut.isBlank()) {
-            data.terraXHighShortcut = "2";
+            data.terraXHighShortcut = defaults.terraXHighShortcut;
         }
         if (!ModelPreset.isValidModel(data.solXHighModel)) {
-            data.solXHighModel = "gpt-5.6-sol";
+            data.solXHighModel = defaults.solXHighModel;
         }
         if (!ModelPreset.isValidEffort(data.solXHighModel, data.solXHighEffort)) {
-            data.solXHighEffort = "xhigh";
+            data.solXHighEffort = defaults.solXHighEffort;
         }
         if (data.solXHighShortcut == null || data.solXHighShortcut.isBlank()) {
-            data.solXHighShortcut = "3";
+            data.solXHighShortcut = defaults.solXHighShortcut;
         }
         if (!ModelPreset.isValidModel(data.lunaMaxModel)) {
-            data.lunaMaxModel = "gpt-5.6-luna";
+            data.lunaMaxModel = defaults.lunaMaxModel;
         }
         if (!ModelPreset.isValidEffort(data.lunaMaxModel, data.lunaMaxEffort)) {
-            data.lunaMaxEffort = "max";
+            data.lunaMaxEffort = defaults.lunaMaxEffort;
         }
         if (data.lunaMaxShortcut == null || data.lunaMaxShortcut.isBlank()) {
-            data.lunaMaxShortcut = "4";
+            data.lunaMaxShortcut = defaults.lunaMaxShortcut;
         }
         if (data.lastPresetId == null || data.lastPresetId.isBlank()) {
             data.lastPresetId = ModelPreset.PresetId.TERRA_MEDIUM.name();
@@ -193,16 +194,16 @@ public final class CodexModelSwitcherSettings implements PersistentStateComponen
         static final String DEFAULT_SERVER_URL = CodexServerEndpoint.DEFAULT_URL;
 
         public String serverUrl = DEFAULT_SERVER_URL;
-        public String terraMediumModel = "gpt-5.6-terra";
+        public String terraMediumModel = "gpt-6.1-terra";
         public String terraMediumEffort = "medium";
         public String terraMediumShortcut = "1";
-        public String terraXHighModel = "gpt-5.6-terra";
+        public String terraXHighModel = "gpt-6.1-terra";
         public String terraXHighEffort = "xhigh";
         public String terraXHighShortcut = "2";
-        public String solXHighModel = "gpt-5.6-sol";
+        public String solXHighModel = "gpt-6.2-sol";
         public String solXHighEffort = "xhigh";
         public String solXHighShortcut = "3";
-        public String lunaMaxModel = "gpt-5.6-luna";
+        public String lunaMaxModel = "gpt-6-luna";
         public String lunaMaxEffort = "max";
         public String lunaMaxShortcut = "4";
         public String lastThreadId;
