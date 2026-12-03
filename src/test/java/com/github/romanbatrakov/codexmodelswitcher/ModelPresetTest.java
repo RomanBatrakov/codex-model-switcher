@@ -14,9 +14,9 @@ class ModelPresetTest {
 
     @Test
     void testValidateModel() {
-        assertNull(ModelPreset.validateModel("gpt-5.6-terra"));
+        assertNull(ModelPreset.validateModel("gpt-6.1-terra"));
         assertNull(ModelPreset.validateModel("gpt-4o_v1"));
-        assertTrue(ModelPreset.isValidModel("gpt-5.6-terra"));
+        assertTrue(ModelPreset.isValidModel("gpt-6.1-terra"));
 
         assertFalse(ModelPreset.isValidModel(null));
         assertFalse(ModelPreset.isValidModel(""));
@@ -36,15 +36,13 @@ class ModelPresetTest {
 
     @Test
     void testValidateEffortRestrictedPerKnownModel() {
-        // Astra/Sol (both generations) and Terra support the full range, including "ultra".
+        // Astra, Sol and Terra support the full range, including "ultra".
         assertNull(ModelPreset.validateEffort("gpt-6-astra", "ultra"));
         assertNull(ModelPreset.validateEffort("gpt-6.2-sol", "ultra"));
         assertNull(ModelPreset.validateEffort("gpt-6.2-astra", "ultra"));
         assertNull(ModelPreset.validateEffort("gpt-6.1-terra", "ultra"));
         assertNull(ModelPreset.validateEffort("gpt-6.1-sol", "ultra"));
         assertNull(ModelPreset.validateEffort("gpt-6-sol", "ultra"));
-        assertNull(ModelPreset.validateEffort("gpt-5.6-sol", "ultra"));
-        assertNull(ModelPreset.validateEffort("gpt-5.6-terra", "ultra"));
 
         // Luna (both generations) supports up to "max", but not "ultra".
         assertNull(ModelPreset.validateEffort("gpt-6-luna", "max"));
@@ -73,12 +71,12 @@ class ModelPresetTest {
 
     @Test
     void testRequireModelAndEffort() {
-        assertEquals("gpt-5.6-sol", ModelPreset.requireModel(" gpt-5.6-sol "));
-        assertEquals("xhigh", ModelPreset.requireEffort("gpt-5.6-sol", " XHIGH "));
+        assertEquals("gpt-6.2-sol", ModelPreset.requireModel(" gpt-6.2-sol "));
+        assertEquals("xhigh", ModelPreset.requireEffort("gpt-6.2-sol", " XHIGH "));
 
         assertThrows(IllegalArgumentException.class, () -> ModelPreset.requireModel("bad model!"));
         assertThrows(IllegalArgumentException.class,
-                () -> ModelPreset.requireEffort("gpt-5.6-sol", "invalid_effort"));
+                () -> ModelPreset.requireEffort("gpt-6.2-sol", "invalid_effort"));
         assertThrows(IllegalArgumentException.class,
                 () -> ModelPreset.requireEffort("gpt-6-luna", "ultra"));
     }
@@ -90,5 +88,8 @@ class ModelPresetTest {
                 ModelPreset.knownModels().subList(0, 3));
         assertEquals(List.of("low", "medium", "high", "xhigh", "max", "ultra"),
                 ModelPreset.effortOptionsFor("gpt-6.2-astra"));
+        // Dropped from Codex's own model list.
+        assertFalse(ModelPreset.knownModels().contains("gpt-5.6-terra"));
+        assertFalse(ModelPreset.knownModels().contains("gpt-5.6-sol"));
     }
 }

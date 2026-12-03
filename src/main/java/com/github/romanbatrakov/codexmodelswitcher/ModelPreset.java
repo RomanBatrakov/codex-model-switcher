@@ -37,8 +37,6 @@ record ModelPreset(PresetId id, String label, String model, String effort) {
         options.put("gpt-6-astra", List.of("low", "medium", "high", "xhigh", "max", "ultra"));
         options.put("gpt-6-sol", List.of("low", "medium", "high", "xhigh", "max", "ultra"));
         options.put("gpt-6-luna", List.of("low", "medium", "high", "xhigh", "max"));
-        options.put("gpt-5.6-terra", List.of("low", "medium", "high", "xhigh", "max", "ultra"));
-        options.put("gpt-5.6-sol", List.of("low", "medium", "high", "xhigh", "max", "ultra"));
         options.put("gpt-5.6-luna", List.of("low", "medium", "high", "xhigh", "max"));
         MODEL_EFFORT_OPTIONS = Collections.unmodifiableMap(options);
     }
