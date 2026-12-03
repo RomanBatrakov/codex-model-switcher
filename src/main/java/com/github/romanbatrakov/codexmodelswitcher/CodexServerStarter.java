@@ -39,6 +39,7 @@ public final class CodexServerStarter implements Disposable {
     static final String AUTH_TOKEN_ENV = "CODEX_MODEL_SWITCHER_TOKEN";
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final int PORT_PROBE_TIMEOUT_MILLIS = 300;
+    private static final long LSOF_TIMEOUT_SECONDS = 2;
     private static final int MAX_PORT_SEARCH_ATTEMPTS = 50;
 
     private final Project project;
@@ -295,14 +296,23 @@ public final class CodexServerStarter implements Disposable {
                     "lsof", "-nP", "-iTCP:" + endpoint.getPort(), "-sTCP:LISTEN", "-t")
                     .redirectErrorStream(true)
                     .start();
-            String firstLine;
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(lsof.getInputStream(), StandardCharsets.UTF_8))) {
-                firstLine = reader.readLine();
+            try {
+                // Wait first, read after: lsof can hang (an unresponsive network
+                // mount is the classic case), and a blocking read would then hold
+                // this service's lock -- and anything waiting on it -- forever.
+                // Its output is a few PIDs, far below the pipe buffer.
+                if (!lsof.waitFor(LSOF_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                    return null;
+                }
+                String firstLine;
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(lsof.getInputStream(), StandardCharsets.UTF_8))) {
+                    firstLine = reader.readLine();
+                }
+                return firstLine == null || firstLine.isBlank() ? null : Long.parseLong(firstLine.trim());
+            } finally {
+                lsof.destroyForcibly();
             }
-            lsof.waitFor(1, TimeUnit.SECONDS);
-            lsof.destroyForcibly();
-            return firstLine == null || firstLine.isBlank() ? null : Long.parseLong(firstLine.trim());
         } catch (IOException | RuntimeException error) {
             return null;
         } catch (InterruptedException error) {
