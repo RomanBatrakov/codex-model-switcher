@@ -10,6 +10,7 @@ import com.intellij.openapi.wm.ToolWindow;
 import com.intellij.openapi.wm.ToolWindowManager;
 import com.intellij.terminal.ui.TerminalWidget;
 import com.intellij.ui.content.Content;
+import com.intellij.util.concurrency.AppExecutorUtil;
 import org.jetbrains.plugins.terminal.TerminalToolWindowManager;
 
 import java.io.BufferedReader;
@@ -105,7 +106,7 @@ public final class CodexAppServerClient implements Disposable {
      * in the first records of each local JSONL session file.
      */
     public CompletableFuture<List<CodexThread>> listThreads() {
-        return CompletableFuture.supplyAsync(this::listThreadsFromDisk);
+        return CompletableFuture.supplyAsync(this::listThreadsFromDisk, AppExecutorUtil.getAppExecutorService());
     }
 
     /** Records that {@code terminal} is running the already-known {@code threadId} (a resumed chat). */
