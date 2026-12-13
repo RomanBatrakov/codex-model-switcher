@@ -15,11 +15,14 @@ record ModelPreset(PresetId id, String label, String model, String effort) {
     private static final int MAX_MODEL_LENGTH = 128;
 
     /** Every reasoning effort value recognized by the plugin, across all models. */
-    static final List<String> EFFORT_OPTIONS = List.of("minimal", "low", "medium", "high", "xhigh", "max", "ultra");
+    static final List<String> EFFORT_OPTIONS =
+            List.of("minimal", "low", "medium", "high", "xhigh", "persistent", "max", "ultra");
 
     /**
      * Known models' own supported effort levels -- not every model supports
-     * every level (for example "ultra" is Astra/Sol/Terra-only). A model not
+     * every level (for example "ultra" is Astra/Sol/Terra-only, and "persistent"
+     * is only offered by gpt-6.3-astra so far). Levels are listed in the order
+     * the Codex model picker shows them. A model not
      * listed here (a custom name, or one reached through a launch profile
      * such as an OpenRouter model) falls back to the full {@link
      * #EFFORT_OPTIONS} list, since the plugin has no way to know what it
@@ -30,6 +33,8 @@ record ModelPreset(PresetId id, String label, String model, String effort) {
     // Insertion order matters: it is also the order of the model suggestions in Settings.
     static {
         Map<String, List<String>> options = new LinkedHashMap<>();
+        options.put("gpt-6.3-astra",
+                List.of("low", "medium", "high", "xhigh", "persistent", "max", "ultra"));
         options.put("gpt-6.2-sol", List.of("low", "medium", "high", "xhigh", "max", "ultra"));
         options.put("gpt-6.2-astra", List.of("low", "medium", "high", "xhigh", "max", "ultra"));
         options.put("gpt-6.1-terra", List.of("low", "medium", "high", "xhigh", "max", "ultra"));
