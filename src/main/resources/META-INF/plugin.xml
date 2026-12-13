@@ -1,5 +1,5 @@
 <idea-plugin>
-  <version>2.2.0</version>
+  <version>2.3.0</version>
   <id>com.github.romanbatrakov.codexmodelswitcher</id>
   <name>Model Switcher for Codex CLI</name>
   <vendor email="batrakov.r.v@gmail.com" url="https://github.com/RomanBatrakov">Roman</vendor>
@@ -47,6 +47,12 @@
   ]]></description>
 
   <change-notes><![CDATA[
+    <p><b>2.3.0</b></p>
+    <ul>
+      <li>Added gpt-6.3-astra as a model suggestion in Settings, with reasoning up to ultra and the new
+        persistent level for long-running tasks</li>
+    </ul>
+
     <p><b>2.2.0</b></p>
     <ul>
       <li>Removed gpt-5.6-terra and gpt-5.6-sol from the model suggestions in Settings, dropped from Codex's own
